@@ -103,5 +103,4 @@ tests/                   Jest + Supertest
 ## Working in this repository
 
 Keep file names, routes and response shapes as they are. Your submission may be checked automatically,
-so changing them can break the checks. Follow the instructions from your instructor for what to do
-and how to submit.
+so changing them can break the checks.
