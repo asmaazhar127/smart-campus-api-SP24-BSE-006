@@ -1,49 +1,49 @@
 # Fixes
 
-## Bug 1: App crashed on startup
+## Bug 1: App would not start
 
 - File: src/models/ServiceRequest.js
-- Why it happened: A comma was missing after the `priority` field, so the file was a syntax error and `npm start`, `npm test` and `npm run lint` all failed.
-- Fix: Added the missing comma.
+- Why it happened: There was a missing comma after the `priority` field, which broke the whole file.
+- Fix: I added the comma and the app started running.
 
-## Bug 2: Students could use administrator routes
+## Bug 2: Students could do admin actions
 
 - File: src/middleware/auth.js
-- Why it happened: `requireAdmin` used `=` instead of `===`, which made every logged-in user an admin and always passed the check.
-- Fix: Changed the condition to `req.user.role === 'admin'`.
+- Why it happened: The role check used `=` instead of `===`, so it set the role to admin instead of checking it.
+- Fix: I changed it to `===` so only real admins get through.
 
-## Bug 3: Requests could skip workflow steps
+## Bug 3: Request steps could be skipped
 
 - File: src/utils/workflow.js
-- Why it happened: `canTransition` accepted any later status (`next > current`), so a request could jump from `Submitted` straight to `Closed`.
-- Fix: Only the immediately following status is now allowed (`next === current + 1`).
+- Why it happened: Any later status was accepted, so a new request could go straight to Closed.
+- Fix: A request can now only move to the very next status.
 
-## Bug 4: Students could read other students' requests
-
-- File: src/routes/requests.js
-- Why it happened: `GET /api/requests/:id` had no ownership check, unlike the edit and delete routes.
-- Fix: Added the `isOwnerOrAdmin` check, which returns 403 to other students.
-
-## Bug 5: Unresolved statistics counted Closed requests
+## Bug 4: Students could see each other's requests
 
 - File: src/routes/requests.js
-- Why it happened: The query excluded only `Resolved`, so `Closed` requests were counted as unresolved.
-- Fix: The query now matches only the open statuses: `Submitted`, `Assigned` and `In Progress`.
+- Why it happened: The route for viewing a single request never checked who owned it.
+- Fix: I added the owner or admin check, so other students now get a 403.
 
-## Bug 6: Password hashes were returned in responses
+## Bug 5: Wrong unresolved count
+
+- File: src/routes/requests.js
+- Why it happened: Only Resolved requests were left out, so Closed ones were still counted as unresolved.
+- Fix: It now counts only Submitted, Assigned and In Progress requests.
+
+## Bug 6: Password hash was visible
 
 - File: src/models/User.js
-- Why it happened: The register, login and me routes send the whole user document, which included the `password` hash.
-- Fix: Added a `toJSON` transform that removes `password` from every serialized user.
+- Why it happened: The whole user record was sent back in responses, including the password hash.
+- Fix: I made the model remove the password before sending user data.
 
-## Bug 7: Errors leaked stack traces and bad input returned 500
+## Bug 7: Errors showed too much and used wrong status codes
 
 - File: src/middleware/errorHandler.js
-- Why it happened: The handler sent `err.stack` to clients and did not translate Mongoose errors, so an invalid id or a too-long description returned 500.
-- Fix: Removed the stack from responses, mapped invalid ids and validation errors to 400 and duplicate keys to 409, and hid internal messages on 500.
+- Why it happened: The stack trace was sent to the client, and bad input like an invalid id gave a 500 error.
+- Fix: I removed the stack trace, returned 400 for bad input and 409 for duplicates, and hid internal error details.
 
-## Warning: Duplicate schema index on email
+## Warning: Duplicate index on email
 
 - File: src/models/User.js
-- Why it happened: The email index was declared twice, with `unique: true` and again with `userSchema.index()`, so Mongoose warned at startup.
-- Fix: Removed the extra `userSchema.index()` call; `unique: true` still creates the unique index.
+- Why it happened: The email index was defined twice, so Mongoose showed a warning on startup.
+- Fix: I removed the second definition and kept `unique: true`.
